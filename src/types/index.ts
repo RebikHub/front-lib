@@ -35,6 +35,8 @@ export interface ObserveProps<S, T extends keyof HTMLElementTagNameMap> {
   render: (state: S) => ComponentOptions<T>;
 }
 
+export type DeepReadonly<T> = T extends (...args: any[]) => any ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T export type Observer<T> = ( state: DeepReadonly<T> ) => void export interface StateReturn<T extends Record<string, any>> { readonly state: DeepReadonly<T> readonly get: () => DeepReadonly<T> readonly set: ( newState: Partial<T> ) => void readonly add: ( name: string, observer: Observer<T> ) => void readonly remove: ( name: string ) => void }
+
 export type ComponentOptions<T extends keyof HTMLElementTagNameMap> = {
   tag?: T;
   content?: string;
