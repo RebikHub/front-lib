@@ -1,5 +1,11 @@
+interface RouteEntry {
+  pathRegex: RegExp
+  paramNames: string[]
+  callback: (params: Record<string, string>) => Node
+}
+
 export function createRouter (): {
-  add: (route: string, callback: () => Node) => void
+  add: (route: string, callback: (params: Record<string, string>) => Node) => void
   navigate: (route: string) => void
   render: (route: string) => void
   start: () => void
@@ -7,37 +13,65 @@ export function createRouter (): {
   layout: (node: HTMLElement) => HTMLElement
   destroy: () => void
 } {
-  const routes: { [route: string]: () => Node } = {}
+  const routes: RouteEntry[] = []
   let element: HTMLElement | null = null
 
-  function add (route: string, callback: () => Node): void {
+  function add (route: string, callback: (params: Record<string, string>) => Node): void {
     if (route != null && typeof callback === 'function') {
-      routes[route] = callback
+      const paramNames: string[] = []
+      const rxPath = route
+        .replace(/:([^\/]+)/g, (_, paramName) => {
+          paramNames.push(paramName)
+          const name = paramName.replace(/\?$/, '')
+          return paramName.endsWith('?') ? '([^/]*)' : '([^/]+)'
+        })
+        .replace(/\//g, '\\/')
+
+      const pathRegex = new RegExp(`^${rxPath}$`)
+      routes.push({ pathRegex, paramNames, callback })
     } else {
       console.error('Invalid route or callback')
     }
   }
 
   function navigate (route: string): void {
-    if (routes[route] != null) {
-      window.history.pushState({ route }, '', route)
-      render(route)
-    } else {
-      console.error('Route not found')
-    }
+    window.history.pushState({ route }, '', route)
+    render(route)
   }
 
-  function render (route: string): void {
-    if (routes[route] != null && (element != null)) {
+  function render (routePath: string): void {
+    if (element == null) {
+      console.error('Router element (layout) not found')
+      return
+    }
+
+    let matchedRoute: RouteEntry | undefined
+    let match: RegExpExecArray | null = null
+
+    for (const r of routes) {
+      match = r.pathRegex.exec(routePath)
+      if (match) {
+        matchedRoute = r
+        break
+      }
+    }
+
+    if (matchedRoute && match) {
+      const params: Record<string, string> = {}
+      matchedRoute.paramNames.forEach((name, index) => {
+        const cleanName = name.replace(/\?$/, '')
+        params[cleanName] = match ? (match[index + 1] || '') : ''
+      })
+
       element.innerHTML = ''
-      const content = routes[route]()
+      const content = matchedRoute.callback(params)
       if (content instanceof Node) {
         element.appendChild(content)
       } else {
         console.error('Route callback did not return a DOM node')
       }
     } else {
-      console.error('Route or element not found')
+      console.error('Route not found:', routePath)
     }
   }
 

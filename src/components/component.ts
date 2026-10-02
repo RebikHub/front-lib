@@ -64,7 +64,7 @@ function setElementEvents(element: HTMLElement, events: { [key: string]: EventLi
   }
 }
 
-export function observe<S, T extends keyof HTMLElementTagNameMap>({
+export function observe<S extends Record<string, any>, T extends keyof HTMLElementTagNameMap>({
   store,
   props,
   render
@@ -80,7 +80,7 @@ export function observe<S, T extends keyof HTMLElementTagNameMap>({
       return
     }
 
-    update(element, render(state))
+    update(element, render(state as unknown as S))
   })
 
   const observerManager = createMutationObserver(key, store)

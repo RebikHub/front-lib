@@ -11,10 +11,20 @@ const baseRequest = async (
   });
 
   if (!response.ok) {
-    throw new Error(response.statusText);
+    throw new Error(`HTTP error! status: ${response.status} ${response.statusText}`);
   }
 
-  return await response.json();
+  const text = await response.text();
+
+  if (!text || text.trim() === '') {
+    return null;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    return text;
+  }
 };
 
 const prepareUrl = (

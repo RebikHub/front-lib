@@ -19,23 +19,23 @@ export type Writable<T> = {
   -readonly [P in keyof T]: T[P];
 };
 
-export type Observer<T> = (state: T) => void;
+export type DeepReadonly<T> = T extends (...args: any[]) => any ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
 
-export interface StateReturn<T> {
-  get: () => T;
-  set: (newState: Partial<T>) => void;
-  add: (name: string, observer: Observer<T>) => void;
-  remove: (name: string) => void;
-  state: Writable<T>;
+export type Observer<T> = (state: DeepReadonly<T>) => void;
+
+export interface StateReturn<T extends Record<string, any>> {
+  readonly state: DeepReadonly<T>;
+  readonly get: () => DeepReadonly<T>;
+  readonly set: (newState: Partial<T>) => void;
+  readonly add: (name: string, observer: Observer<T>) => void;
+  readonly remove: (name: string) => void;
 }
 
-export interface ObserveProps<S, T extends keyof HTMLElementTagNameMap> {
+export interface ObserveProps<S extends Record<string, any>, T extends keyof HTMLElementTagNameMap> {
   store: StateReturn<S>;
   props: ComponentOptions<T>;
   render: (state: S) => ComponentOptions<T>;
 }
-
-export type DeepReadonly<T> = T extends (...args: any[]) => any ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T export type Observer<T> = ( state: DeepReadonly<T> ) => void export interface StateReturn<T extends Record<string, any>> { readonly state: DeepReadonly<T> readonly get: () => DeepReadonly<T> readonly set: ( newState: Partial<T> ) => void readonly add: ( name: string, observer: Observer<T> ) => void readonly remove: ( name: string ) => void }
 
 export type ComponentOptions<T extends keyof HTMLElementTagNameMap> = {
   tag?: T;
