@@ -1,29 +1,17 @@
 {
-  "name": "crs-arch",
-  "version": "0.0.10",
-  "description": "Components Router State",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
+  "name": "crs-arch-monorepo",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "build": "tsc",
-    "prepare": "npm run build"
-  },
-  "keywords": [
-    "interface",
-    "components",
-    "router",
-    "state"
-  ],
-  "author": "RebikHub",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/RebikHub/front-lib.git"
+    "dev": "pnpm --parallel --filter crs-arch --filter playground dev",
+    "build": "pnpm --filter crs-arch build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm -r typecheck"
   },
   "devDependencies": {
-    "typescript": "^5.2.2"
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

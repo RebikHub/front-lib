@@ -19,7 +19,11 @@ export type Writable<T> = {
   -readonly [P in keyof T]: T[P];
 };
 
-export type DeepReadonly<T> = T extends (...args: any[]) => any ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
+export type DeepReadonly<T> = T extends (...args: any[]) => any
+  ? T
+  : T extends object
+    ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+    : T;
 
 export type Observer<T> = (state: DeepReadonly<T>) => void;
 
@@ -31,7 +35,10 @@ export interface StateReturn<T extends Record<string, any>> {
   readonly remove: (name: string) => void;
 }
 
-export interface ObserveProps<S extends Record<string, any>, T extends keyof HTMLElementTagNameMap> {
+export interface ObserveProps<
+  S extends Record<string, any>,
+  T extends keyof HTMLElementTagNameMap,
+> {
   store: StateReturn<S>;
   props: ComponentOptions<T>;
   render: (state: S) => ComponentOptions<T>;
@@ -45,28 +52,28 @@ export type ComponentOptions<T extends keyof HTMLElementTagNameMap> = {
 } & (T extends "a"
   ? AnchorAttributes
   : T extends "img"
-  ? ImageAttributes
-  : T extends "input"
-  ? InputAttributes
-  : T extends "form"
-  ? FormAttributes
-  : T extends "button"
-  ? ButtonAttributes
-  : T extends "label"
-  ? LabelAttributes
-  : T extends "div"
-  ? DivAttributes
-  : T extends "video"
-  ? VideoAttributes
-  : T extends "audio"
-  ? AudioAttributes
-  : T extends "select"
-  ? SelectAttributes
-  : T extends "option"
-  ? OptionAttributes
-  : T extends "textarea"
-  ? TextareaAttributes
-  : HTMLAttributesBase);
+    ? ImageAttributes
+    : T extends "input"
+      ? InputAttributes
+      : T extends "form"
+        ? FormAttributes
+        : T extends "button"
+          ? ButtonAttributes
+          : T extends "label"
+            ? LabelAttributes
+            : T extends "div"
+              ? DivAttributes
+              : T extends "video"
+                ? VideoAttributes
+                : T extends "audio"
+                  ? AudioAttributes
+                  : T extends "select"
+                    ? SelectAttributes
+                    : T extends "option"
+                      ? OptionAttributes
+                      : T extends "textarea"
+                        ? TextareaAttributes
+                        : HTMLAttributesBase);
 
 export type HTMLAllAttributes =
   | AnchorAttributes
@@ -180,9 +187,9 @@ export interface LabelAttributes extends HTMLAttributesBase {
 
 export interface DivAttributes extends HTMLAttributesBase {
   role?: "button" | "tabpanel" | "presentation" | "none";
-  ariaLabel?: string;
-  ariaHidden?: boolean;
-  ariaExpanded?: boolean;
+  "aria-label"?: string;
+  "aria-hidden"?: boolean;
+  "aria-expanded"?: boolean;
 }
 
 export interface VideoAttributes extends HTMLAttributesBase {
@@ -243,5 +250,5 @@ export type RequestMethodInit = <T>(
   endpoint: string,
   methodConfig?: RequestInit,
   urlParams?: Record<string, string>,
-  queryParams?: Record<string, string>
+  queryParams?: Record<string, string>,
 ) => Promise<T>;
