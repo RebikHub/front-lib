@@ -1,6 +1,6 @@
 {
   "name": "crs-arch",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "Components Router State",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -35,7 +35,14 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "publish:patch": "bash scripts/publish.sh patch",
+    "publish:minor": "bash scripts/publish.sh minor",
+    "publish:major": "bash scripts/publish.sh major",
+    "publish:dry": "bash scripts/publish.sh patch --dry-run"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "keywords": [
     "interface",
