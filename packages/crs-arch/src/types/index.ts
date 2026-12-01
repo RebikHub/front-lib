@@ -33,6 +33,10 @@ export interface StateReturn<T extends Record<string, any>> {
   readonly set: (newState: Partial<T>) => void;
   readonly add: (name: string, observer: Observer<T>) => void;
   readonly remove: (name: string) => void;
+  readonly subscribe: <S>(
+    selector: (state: DeepReadonly<T>) => S,
+    listener: (value: S, state: DeepReadonly<T>) => void,
+  ) => () => void;
 }
 
 export interface ObserveProps<
@@ -244,11 +248,9 @@ export interface TextareaAttributes extends HTMLAttributesBase {
   wrap?: "soft" | "hard";
 }
 
-export type Methods = "get" | "delete" | "post" | "put" | "patch";
-
-export type RequestMethodInit = <T>(
-  endpoint: string,
-  methodConfig?: RequestInit,
-  urlParams?: Record<string, string>,
-  queryParams?: Record<string, string>,
-) => Promise<T>;
+export interface SelectorEntry<T> {
+  selector: (state: DeepReadonly<T>) => unknown
+  listener: (value: unknown, state: DeepReadonly<T>) => void
+  hasValue: boolean
+  last: unknown
+}

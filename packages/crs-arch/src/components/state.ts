@@ -1,4 +1,4 @@
-import { DeepReadonly, Observer, StateReturn } from '../types'
+import { DeepReadonly, Observer, SelectorEntry, StateReturn } from '../types'
 
 function isObject(item: unknown): item is Record<string, any> {
   return item !== null && typeof item === 'object' && !Array.isArray(item)
@@ -26,6 +26,8 @@ function deepMerge<T extends Record<string, any>>(target: T, source: Partial<T>)
 export function createState<T extends Record<string, any>>(initialState: T): StateReturn<T> {
   const state: T = initialState
   const observers = new Map<string, Observer<T>>()
+  const selectors = new Set<SelectorEntry<T>>()
+  let notifyScheduled = false
 
   function get(): DeepReadonly<T> {
     return state as unknown as DeepReadonly<T>
@@ -45,7 +47,7 @@ export function createState<T extends Record<string, any>>(initialState: T): Sta
     }
 
     if (hasChanged) {
-      notifyObservers()
+      scheduleNotify()
     }
   }
 
@@ -57,9 +59,59 @@ export function createState<T extends Record<string, any>>(initialState: T): Sta
     observers.delete(name)
   }
 
+  /**
+   * Селекторная подписка: listener вызывается только когда значение,
+   * возвращённое selector, изменилось (сравнение через Object.is).
+   * Возвращает функцию отписки.
+   */
+  function subscribe<S>(
+    selector: (state: DeepReadonly<T>) => S,
+    listener: (value: S, state: DeepReadonly<T>) => void,
+  ): () => void {
+    const entry: SelectorEntry<T> = {
+      selector: selector as (state: DeepReadonly<T>) => unknown,
+      listener: listener as (value: unknown, state: DeepReadonly<T>) => void,
+      // Фиксируем текущее значение как базу: listener сработает только
+      // на реальное изменение выбранного слайса.
+      hasValue: true,
+      last: selector(state as unknown as DeepReadonly<T>)
+    }
+
+    selectors.add(entry)
+
+    return () => {
+      selectors.delete(entry)
+    }
+  }
+
+  /**
+   * Батчинг уведомлений: несколько set в одном тике схлопываются в одно
+   * уведомление через queueMicrotask. Все подписчики увидят финальное состояние.
+   */
+  function scheduleNotify(): void {
+    if (notifyScheduled) return
+
+    notifyScheduled = true
+    queueMicrotask(() => {
+      notifyScheduled = false
+      notifyObservers()
+    })
+  }
+
   function notifyObservers(): void {
+    const snapshot = state as unknown as DeepReadonly<T>
+
     observers.forEach(observer => {
-      observer(state as unknown as DeepReadonly<T>)
+      observer(snapshot)
+    })
+
+    selectors.forEach(entry => {
+      const next = entry.selector(snapshot)
+      if (entry.hasValue && Object.is(entry.last, next)) return
+
+      entry.hasValue = true
+      entry.last = next
+      entry.listener(next, snapshot)
     })
   }
 
@@ -68,6 +120,7 @@ export function createState<T extends Record<string, any>>(initialState: T): Sta
     get,
     set,
     add,
-    remove
+    remove,
+    subscribe
   }
 }

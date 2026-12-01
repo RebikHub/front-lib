@@ -21,6 +21,10 @@ export function Navigation(): HTMLElement {
         onClick: () => navigate("/main"),
       }),
       Button({
+        title: "Perf",
+        onClick: () => navigate("/perf"),
+      }),
+      Button({
         title: "Home",
         onClick: () => navigate("/"),
       }),

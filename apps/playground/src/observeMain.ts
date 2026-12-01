@@ -1,6 +1,6 @@
 import "./style.css";
-import javascriptLogo from "../public/javascript.svg";
-import viteLogo from "../public/vite.svg";
+import javascriptLogo from "/javascript.svg?url";
+import viteLogo from "/vite.svg?url";
 import { createComponent, createState, observe } from "crs-arch";
 
 interface initialState {

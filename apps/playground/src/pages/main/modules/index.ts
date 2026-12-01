@@ -15,7 +15,11 @@ export const store = createState<StateMain>({
 export const getUsers: () => Promise<void> = async () => {
   store.set({ loading: true, users: null, error: null });
   try {
-    const response = await fetch("https://jsonplaceholder.typicode.com/users");
+    const response = await fetch("https://jsonplaceholder.typicode.com/users", {
+      headers: { Accept: "application/json" },
+    });
+    console.log("response: ", response);
+
     if (!response.ok) throw new Error("Failed to fetch");
 
     const data = await response.json();
