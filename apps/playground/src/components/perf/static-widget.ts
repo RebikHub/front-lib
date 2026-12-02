@@ -1,18 +1,18 @@
-import { observe } from "crs-arch";
+import { component } from "crs-arch";
 import { createRenderMeter, onReset } from "./metrics";
-import { counterStore, CounterState } from "./perf-store";
+import type { CounterState } from "./perf-store";
+import { counterStore } from "./perf-store";
 
 export function StaticWidget(): HTMLElement {
   const meter = createRenderMeter<CounterState>("static", () => null);
   let renders = 0;
 
-  const element = observe({
+  const element = component({
+    tag: "div",
+    class: "perf-static",
+    content: "Без зависимостей от состояния · ререндеров: 0",
+  },{
     store: counterStore,
-    props: {
-      tag: "div",
-      class: "perf-static",
-      content: "Без зависимостей от состояния · ререндеров: 0",
-    },
     render: (state) => {
       renders += 1;
       return meter(state, () => ({

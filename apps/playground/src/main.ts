@@ -5,6 +5,9 @@ import { start } from "./routes";
 import { RootLayout } from "./layout/root-layout";
 import { initApp } from "crs-arch";
 
-initApp("app", [Navigation, Title, RootLayout]);
+async function bootstrap(): Promise<void> {
+  await initApp("app", [Navigation, Title, RootLayout]);
+  start();
+}
 
-start();
+void bootstrap();

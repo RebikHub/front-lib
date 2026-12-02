@@ -1,19 +1,12 @@
 export type ChildElement =
   | HTMLElement
-  | HTMLElement[]
-  | (() => HTMLElement | ChildElement | ChildElement[])
-  | null
   | DocumentFragment
-  | DocumentFragment[];
-
-export interface IStateManager<T> {
-  state: T;
-  readonly observers: Array<Observer<T>>;
-  addObserver: (observer: Observer<T>) => void;
-  notifyObservers: (changedProperties: string[]) => void;
-  setState: (newState: Partial<T>) => void;
-  getState: () => T;
-}
+  | string
+  | number
+  | null
+  | undefined
+  | ChildElement[]
+  | (() => ChildElement);
 
 export type Writable<T> = {
   -readonly [P in keyof T]: T[P];
@@ -36,23 +29,38 @@ export interface StateReturn<T extends Record<string, any>> {
   readonly subscribe: <S>(
     selector: (state: DeepReadonly<T>) => S,
     listener: (value: S, state: DeepReadonly<T>) => void,
+    options?: SubscribeOptions<S>,
   ) => () => void;
 }
 
-export interface ObserveProps<
+export interface SubscribeOptions<S> {
+  equals?: (previous: S, next: S) => boolean;
+  immediate?: boolean;
+}
+
+export type ObserveProps<
   S extends Record<string, any>,
   T extends keyof HTMLElementTagNameMap,
-> {
-  store: StateReturn<S>;
-  props: ComponentOptions<T>;
-  render: (state: S) => ComponentOptions<T>;
-}
+> = {
+  select?: (state: DeepReadonly<S>) => unknown;
+} & (
+  | {
+      store: StateReturn<S>;
+      render: {
+        bivarianceHack(state: DeepReadonly<S>): ComponentOptions<T>;
+      }["bivarianceHack"];
+    }
+  | {
+      store?: never;
+      render?: never;
+    }
+);
 
 export type ComponentOptions<T extends keyof HTMLElementTagNameMap> = {
   tag?: T;
   content?: string;
   children?: ChildElement[];
-  events?: { [key in keyof GlobalEventHandlersEventMap]?: EventListener };
+  events?: ComponentEvents;
 } & (T extends "a"
   ? AnchorAttributes
   : T extends "img"
@@ -78,6 +86,18 @@ export type ComponentOptions<T extends keyof HTMLElementTagNameMap> = {
                       : T extends "textarea"
                         ? TextareaAttributes
                         : HTMLAttributesBase);
+
+export type ComponentEvent =
+  | EventListener
+  | {
+      listener: EventListener;
+      options?: AddEventListenerOptions;
+    }
+  | null;
+
+export type ComponentEvents = {
+  [key in keyof GlobalEventHandlersEventMap]?: ComponentEvent;
+};
 
 export type HTMLAllAttributes =
   | AnchorAttributes
@@ -249,8 +269,15 @@ export interface TextareaAttributes extends HTMLAttributesBase {
 }
 
 export interface SelectorEntry<T> {
-  selector: (state: DeepReadonly<T>) => unknown
-  listener: (value: unknown, state: DeepReadonly<T>) => void
+  selector: (state: DeepReadonly<T>) => any
+  listener: (value: any, state: DeepReadonly<T>) => void
+  equals: (previous: any, next: any) => boolean;
   hasValue: boolean
-  last: unknown
+  last: any
+}
+
+export interface RouteEntry {
+  pathRegex: RegExp;
+  paramNames: string[];
+  callback: (params: Record<string, string>) => Node;
 }

@@ -1,37 +1,37 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 import { getStats, getVersion } from "./metrics";
 
 export function MetricsDashboard(): HTMLElement {
-  const tbody = createComponent({ tag: "tbody" });
-  const summary = createComponent({ tag: "p", class: "perf-hint" });
+  const tbody = component({ tag: "tbody" });
+  const summary = component({ tag: "p", class: "perf-hint" });
 
-  const element = createComponent({
+  const element = component({
     class: "perf-dashboard",
     children: [
-      createComponent({ tag: "h2", content: "Дашборд рендеров" }),
-      createComponent({
+      component({ tag: "h2", content: "Дашборд рендеров" }),
+      component({
         tag: "p",
         class: "perf-explain",
         content:
           "Сводка по всем инструментированным компонентам. Таблица обновляется только при появлении новых метрик, а не каждый кадр — чтобы сам дашборд не создавал лишнюю нагрузку.",
       }),
       summary,
-      createComponent({
+      component({
         tag: "table",
         class: "perf-table",
         children: [
-          createComponent({
+          component({
             tag: "thead",
             children: [
-              createComponent({
+              component({
                 tag: "tr",
                 children: [
-                  createComponent({ tag: "th", content: "компонент" }),
-                  createComponent({ tag: "th", content: "рендеры" }),
-                  createComponent({ tag: "th", content: "впустую" }),
-                  createComponent({ tag: "th", content: "посл. мс" }),
-                  createComponent({ tag: "th", content: "ср. мс" }),
-                  createComponent({ tag: "th", content: "макс. мс" }),
+                  component({ tag: "th", content: "компонент" }),
+                  component({ tag: "th", content: "рендеры" }),
+                  component({ tag: "th", content: "впустую" }),
+                  component({ tag: "th", content: "посл. мс" }),
+                  component({ tag: "th", content: "ср. мс" }),
+                  component({ tag: "th", content: "макс. мс" }),
                 ],
               }),
             ],

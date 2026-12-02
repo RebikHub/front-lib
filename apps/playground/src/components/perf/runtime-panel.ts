@@ -1,33 +1,33 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 import { resetStats } from "./metrics";
 
 export function RuntimePanel(): HTMLElement {
-  const fpsValue = createComponent({
+  const fpsValue = component({
     tag: "span",
     class: "perf-badge",
     content: "—",
   });
-  const nodesValue = createComponent({
+  const nodesValue = component({
     tag: "span",
     class: "perf-badge",
     content: "—",
   });
-  const observedValue = createComponent({
+  const observedValue = component({
     tag: "span",
     class: "perf-badge",
     content: "—",
   });
 
-  const element = createComponent({
+  const element = component({
     class: "perf-runtime",
     children: [
-      createComponent({ tag: "span", content: "FPS" }),
+      component({ tag: "span", content: "FPS" }),
       fpsValue,
-      createComponent({ tag: "span", content: "DOM-узлов" }),
+      component({ tag: "span", content: "DOM-узлов" }),
       nodesValue,
-      createComponent({ tag: "span", content: "наблюдаемых узлов" }),
+      component({ tag: "span", content: "наблюдаемых узлов" }),
       observedValue,
-      createComponent({
+      component({
         tag: "button",
         content: "Сбросить метрики",
         events: { click: resetStats },

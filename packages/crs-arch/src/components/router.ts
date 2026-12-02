@@ -1,8 +1,4 @@
-interface RouteEntry {
-  pathRegex: RegExp;
-  paramNames: string[];
-  callback: (params: Record<string, string>) => Node;
-}
+import type { RouteEntry } from "../types";
 
 export function createRouter(): {
   add: (

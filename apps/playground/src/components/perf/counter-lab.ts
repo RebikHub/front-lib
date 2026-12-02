@@ -1,4 +1,4 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 import { burstField } from "./perf-store";
 import { resetStats } from "./metrics";
 import { CounterCard } from "./counter-card";
@@ -11,20 +11,20 @@ function runBurst(times: number): void {
 }
 
 export function CounterLab(): HTMLElement {
-  return createComponent({
+  return component({
     class: "perf-lab",
     children: [
-      createComponent({
+      component({
         tag: "h2",
         content: "1 · Лишние ререндеры",
       }),
-      createComponent({
+      component({
         tag: "p",
         class: "perf-explain",
         content:
           "Каждый observe-элемент подписан на весь стор: в observe нет селекторов, поэтому любое изменение вызывает рендер всех карточек и даже виджета, который не читает данные. Селекторная подписка store.subscribe(selector, cb) в библиотеке доступна, но observe её не использует — нажимайте кнопки и следите за счётчиками «ререндеров» и колонкой «впустую».",
       }),
-      createComponent({
+      component({
         class: "perf-row",
         children: [
           CounterCard({ field: "alpha", label: "Альфа", tone: "alpha" }),
@@ -32,61 +32,61 @@ export function CounterLab(): HTMLElement {
           CounterCard({ field: "gamma", label: "Гамма", tone: "gamma" }),
         ],
       }),
-      createComponent({
+      component({
         tag: "p",
         class: "perf-explain",
         content:
           "Виджет ниже вообще не читает стор, но всё равно перерисовывается при каждом изменении — это 100% «холостых» рендеров.",
       }),
       StaticWidget(),
-      createComponent({
+      component({
         tag: "p",
         class: "perf-explain",
         content:
           "А здесь показана прикладная оптимизация: render тоже вызывается на каждое изменение, но если поле alpha не изменилось — возвращается пустой патч и DOM не трогается. Сравните «записей в DOM» с общим числом рендеров.",
       }),
       GuardedCounter(),
-      createComponent({
+      component({
         tag: "p",
         class: "perf-explain",
         content:
           "Кнопки «шума» меняют поля, которые сторожащий счётчик не отслеживает. Его render всё равно срабатывает, но «записей в DOM» остаётся 0 — видно, какие рендеры холостые.",
       }),
-      createComponent({
+      component({
         class: "perf-row",
         children: [
-          createComponent({
+          component({
             tag: "button",
             content: "Шум по Бета ×100",
             events: { click: () => burstField("beta", 100) },
           }),
-          createComponent({
+          component({
             tag: "button",
             content: "Шум по Гамма ×100",
             events: { click: () => burstField("gamma", 100) },
           }),
         ],
       }),
-      createComponent({
+      component({
         tag: "p",
         class: "perf-explain",
         content:
           "Burst-тест: серия последовательных вызовов store.set. Батчинг в библиотеке схлопывает всю серию в одно уведомление через microtask, поэтому ×1000 даёт один рендер на компонент, а не тысячу. Метрики перед серией сбрасываются, чтобы числа отражали только её.",
       }),
-      createComponent({
+      component({
         class: "perf-row",
         children: [
-          createComponent({
+          component({
             tag: "button",
             content: "Серия ×10",
             events: { click: () => runBurst(10) },
           }),
-          createComponent({
+          component({
             tag: "button",
             content: "Серия ×100",
             events: { click: () => runBurst(100) },
           }),
-          createComponent({
+          component({
             tag: "button",
             content: "Серия ×1000",
             events: { click: () => runBurst(1000) },

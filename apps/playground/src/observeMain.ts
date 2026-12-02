@@ -1,40 +1,40 @@
 import "./style.css";
 import javascriptLogo from "/javascript.svg?url";
 import viteLogo from "/vite.svg?url";
-import { createComponent, createState, observe } from "crs-arch";
+import { createState, component } from "crs-arch";
 
-interface initialState {
+interface InitialState {
   count: number;
 }
 
-const store = createState<initialState>({
+const store = createState<InitialState>({
   count: 0,
 });
 
 const LinkImage = ({ href, className, alt, srcLogic }: any): HTMLElement =>
-  createComponent({
+  component({
     tag: "a",
     href,
     children: [
-      observe({
-        store,
-        props: {
+      component({
           tag: "img",
           class: className,
           alt,
           src: srcLogic(store.state.count),
-        },
-        render: (state: initialState): { src: string } => ({
+      },
+        {
+          store,
+          render: (state: InitialState): {src: any} => ({
           src: srcLogic(state.count),
         }),
-      }),
+        }
+      ),
     ],
   });
 
 const CounterButton = (): HTMLElement =>
-  observe({
-    store,
-    props: {
+  component(
+    {
       tag: "button",
       id: "counter",
       type: "button",
@@ -43,7 +43,9 @@ const CounterButton = (): HTMLElement =>
         click: () => store.set({ count: store.state.count + 1 }),
       },
     },
-    render: (state: initialState): { content: string } => ({
+    {
+    store,
+    render: (state: InitialState): { content: string } => ({
       content: `count is ${state.count}`,
     }),
   });
@@ -69,7 +71,7 @@ export const App = (): HTMLElement => {
   console.log("state value: ", click);
   // console.log('state setter: ', setClick)
 
-  return createComponent({
+  return component({
     children: [
       LinkImage({
         href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
@@ -85,15 +87,15 @@ export const App = (): HTMLElement => {
         srcLogic: (count: number) =>
           count % 2 !== 0 ? javascriptLogo : viteLogo,
       }),
-      createComponent({
+      component({
         tag: "h5",
         content: "Hello Vite!",
       }),
-      createComponent({
+      component({
         class: "card",
         children: [CounterButton],
       }),
-      createComponent({
+      component({
         tag: "p",
         class: "read-the-docs",
         content: `Click on the Vite logo to learn more & ${click}`,

@@ -1,6 +1,6 @@
 {
   "name": "crs-arch",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "Components Router State",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

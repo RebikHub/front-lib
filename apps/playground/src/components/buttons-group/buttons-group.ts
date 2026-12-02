@@ -1,10 +1,10 @@
 import { Button } from "../button/button";
 import { decrement, increment } from "../../store";
 import "./buttons-group.css";
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 
 export function ButtonsGroup(): HTMLElement {
-  return createComponent({
+  return component({
     classes: ["buttons-group", "buttons"],
     children: [
       Button({

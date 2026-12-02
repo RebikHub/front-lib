@@ -1,11 +1,11 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 import { ButtonsGroup } from "../components/buttons-group/buttons-group";
 import { Total } from "../components/total/total";
 
 export function Home(): HTMLElement {
-  return createComponent({
+  console.log('home')
+  return component({
     tag: "div",
-    content: "This is a custom lib for UI",
-    children: [Total, ButtonsGroup],
+    children: ["This is a custom lib for UI", Total, ButtonsGroup],
   });
 }

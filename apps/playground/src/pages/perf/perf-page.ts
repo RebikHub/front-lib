@@ -1,4 +1,4 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 import { CounterLab } from "../../components/perf/counter-lab";
 import { ListLab } from "../../components/perf/list-lab";
 import { MetricsDashboard } from "../../components/perf/metrics-dashboard";
@@ -24,19 +24,19 @@ function MetricsHelp(): HTMLElement {
     ],
   ];
 
-  return createComponent({
+  return component({
     class: "perf-help",
     children: [
-      createComponent({ tag: "h2", content: "Как читать метрики" }),
-      createComponent({
+      component({ tag: "h2", content: "Как читать метрики" }),
+      component({
         tag: "ul",
         class: "perf-metrics",
         children: items.map(([term, description]) =>
-          createComponent({
+          component({
             tag: "li",
             children: [
-              createComponent({ tag: "strong", content: term }),
-              createComponent({
+              component({ tag: "strong", content: term }),
+              component({
                 tag: "span",
                 content: ` — ${description}`,
               }),
@@ -49,11 +49,11 @@ function MetricsHelp(): HTMLElement {
 }
 
 export function PerfPage(): HTMLElement {
-  return createComponent({
+  return component({
     class: "perf-page",
     children: [
-      createComponent({ tag: "h1", content: "Лаборатория производительности" }),
-      createComponent({
+      component({ tag: "h1", content: "Лаборатория производительности" }),
+      component({
         tag: "p",
         class: "perf-hint",
         content:

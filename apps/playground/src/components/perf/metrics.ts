@@ -1,3 +1,5 @@
+import type { DeepReadonly } from "crs-arch/types";
+
 export interface RenderStat {
   name: string;
   renders: number;
@@ -72,7 +74,7 @@ export function resetStats(): void {
 
   version += 1;
 
-  resetListeners.forEach((listener) => listener());
+  resetListeners.forEach((listener) => { listener() });
 }
 
 /**
@@ -82,14 +84,14 @@ export function resetStats(): void {
  */
 export function createRenderMeter<S extends Record<string, any>>(
   name: string,
-  select: (state: S) => unknown,
-): <R>(state: S, render: (state: S) => R) => R {
+  select: (state: DeepReadonly<S>) => unknown,
+): <R>(state: DeepReadonly<S>, render: (state: DeepReadonly<S>) => R) => R {
   ensureStat(name);
 
   let previous: unknown;
   let initialized = false;
 
-  return <R>(state: S, render: (state: S) => R): R => {
+  return <R>(state: DeepReadonly<S>, render: (state: DeepReadonly<S>) => R): R => {
     const next = select(state);
     const wasted = initialized && Object.is(previous, next);
 

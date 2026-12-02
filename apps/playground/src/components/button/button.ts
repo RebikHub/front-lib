@@ -1,4 +1,4 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 
 interface Props {
   title: string;
@@ -6,7 +6,7 @@ interface Props {
 }
 
 export function Button({ title, onClick }: Props): HTMLElement {
-  return createComponent({
+  return component({
     tag: "button",
     content: title,
     events: {

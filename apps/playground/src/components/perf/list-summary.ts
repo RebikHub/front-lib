@@ -1,6 +1,7 @@
-import { observe } from "crs-arch";
+import { component } from "crs-arch";
 import { createRenderMeter } from "./metrics";
-import { listStore, ListState } from "./perf-store";
+import { listStore } from "./perf-store";
+import type { ListState } from "./perf-store";
 
 export function ListSummary(): HTMLElement {
   const meter = createRenderMeter<ListState>(
@@ -8,13 +9,12 @@ export function ListSummary(): HTMLElement {
     (state) => state.items.length,
   );
 
-  return observe({
+  return component({
+    tag: "p",
+    class: "perf-hint",
+    content: `Отрисовано элементов: ${listStore.state.items.length}`,
+  },{
     store: listStore,
-    props: {
-      tag: "p",
-      class: "perf-hint",
-      content: `Отрисовано элементов: ${listStore.state.items.length}`,
-    },
     render: (state) =>
       meter(state, (next) => ({
         content: `Отрисовано элементов: ${next.items.length}`,

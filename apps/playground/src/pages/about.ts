@@ -1,11 +1,11 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 
 export function About(): HTMLElement {
-  const element = createComponent({ tag: "p" });
+  const element = component({ tag: "p" });
 
-  return createComponent({
+  return component({
     children: [
-      createComponent({
+      component({
         tag: "p",
         content: "About us",
       }),

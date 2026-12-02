@@ -1,6 +1,7 @@
-import { createComponent, observe } from "crs-arch";
+import { component } from "crs-arch";
 import { createRenderMeter, onReset } from "./metrics";
-import { bump, counterStore, CounterField, CounterState } from "./perf-store";
+import type { CounterField, CounterState } from "./perf-store";
+import { bump, counterStore } from "./perf-store";
 
 interface Props {
   field: CounterField;
@@ -20,13 +21,12 @@ export function CounterCard({ field, label, tone }: Props): HTMLElement {
 
   let renders = 0;
 
-  const card = observe({
+  const card = component({
+    tag: "div",
+    class: `perf-counter perf-counter--${tone}`,
+    content: cardContent(label, counterStore.state[field], 0),
+  },{
     store: counterStore,
-    props: {
-      tag: "div",
-      class: `perf-counter perf-counter--${tone}`,
-      content: cardContent(label, counterStore.state[field], 0),
-    },
     render: (state) => {
       renders += 1;
       return meter(state, (next) => ({
@@ -40,11 +40,11 @@ export function CounterCard({ field, label, tone }: Props): HTMLElement {
     card.textContent = cardContent(label, counterStore.state[field], 0);
   });
 
-  return createComponent({
+  return component({
     class: "perf-counter-slot",
     children: [
       card,
-      createComponent({
+      component({
         tag: "button",
         content: `+ ${label}`,
         events: {

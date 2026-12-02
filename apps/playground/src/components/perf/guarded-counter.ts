@@ -1,6 +1,7 @@
-import { observe } from "crs-arch";
+import { component } from "crs-arch";
 import { createRenderMeter, onReset } from "./metrics";
-import { counterStore, CounterState } from "./perf-store";
+import { counterStore } from "./perf-store";
+import type { CounterState } from "./perf-store";
 
 /**
  * Пример прикладной оптимизации поверх библиотеки:
@@ -16,13 +17,12 @@ export function GuardedCounter(): HTMLElement {
   let lastAlpha = counterStore.state.alpha;
   let writes = 0;
 
-  const element = observe({
+  const element = component({
+    tag: "div",
+    class: "perf-guard",
+    content: `Альфа под защитой: ${lastAlpha} · записей в DOM: 0`,
+  },{
     store: counterStore,
-    props: {
-      tag: "div",
-      class: "perf-guard",
-      content: `Альфа под защитой: ${lastAlpha} · записей в DOM: 0`,
-    },
     render: (state) =>
       meter(state, (next) => {
         if (next.alpha === lastAlpha) return {};

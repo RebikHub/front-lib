@@ -1,72 +1,82 @@
-import { StateReturn } from "../types";
+import type { StateReturn } from "../types";
 
-const activeObservers = new Map<string, () => void>();
+interface ObserverRecord {
+  element?: HTMLElement;
+  disconnect: () => void;
+}
+
+const activeObservers = new Map<string, ObserverRecord>();
+const componentKeys = new WeakMap<HTMLElement, string>();
 let globalObserver: MutationObserver | null = null;
 
-function ensureGlobalObserver() {
+function observeDocument(): void {
+  if (!globalObserver) return;
+  const root = document.documentElement;
+  if (root) {
+    globalObserver.observe(root, { childList: true, subtree: true });
+  } else {
+    document.addEventListener("DOMContentLoaded", observeDocument, { once: true });
+  }
+}
+
+function scheduleRemovalCheck(element: HTMLElement, key: string): void {
+  const check = (): void => {
+    if (!element.isConnected) activeObservers.get(key)?.disconnect();
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(check);
+  else queueMicrotask(check);
+}
+
+function collectRemovedComponents(node: Node): void {
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  const element = node as HTMLElement;
+  const elements = [element, ...Array.from(element.querySelectorAll("*"))];
+
+  elements.forEach((item) => {
+    const htmlElement = item as HTMLElement;
+    const key = componentKeys.get(htmlElement);
+    if (key) scheduleRemovalCheck(htmlElement, key);
+  });
+}
+
+function ensureGlobalObserver(): void {
   if (globalObserver) return;
 
   globalObserver = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
-      mutation.removedNodes.forEach((node) => {
-        if (node instanceof HTMLElement) {
-          const elements = node.querySelectorAll("[data-key]");
-          const allElements = [node, ...Array.from(elements)];
-
-          allElements.forEach((item) => {
-            if (item instanceof HTMLElement && item.hasAttribute("data-key")) {
-              const nodeKey = item.getAttribute("data-key");
-              if (nodeKey && activeObservers.has(nodeKey)) {
-                const cleanup = activeObservers.get(nodeKey);
-                if (cleanup) cleanup();
-                activeObservers.delete(nodeKey);
-              }
-            }
-          });
-        }
-      });
+      mutation.removedNodes.forEach(collectRemovedComponents);
     });
   });
-
-  globalObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["data-key"],
-  });
+  observeDocument();
 }
 
 export const createMutationObserver = <S extends Record<string, any>>(
   key: string,
   store: StateReturn<S>,
+  onCleanup?: () => void,
 ): {
   observe: (target: Node) => void;
   disconnect: () => void;
 } => {
   ensureGlobalObserver();
 
-  const cleanup = () => {
+  const disconnect = (): void => {
+    const record = activeObservers.get(key);
+    if (!record) return;
+    activeObservers.delete(key);
     store.remove(key);
+    onCleanup?.();
   };
 
-  activeObservers.set(key, cleanup);
+  activeObservers.set(key, { disconnect });
 
   const observe = (target: Node): void => {
-    // Target is observed by the global observer on document.body,
-    // but we ensure attribute/childList checking is covered.
-    if (!target.isConnected && target instanceof HTMLElement) {
-      target.setAttribute("data-key", key);
-    }
+    if (target.nodeType !== Node.ELEMENT_NODE) return;
+    const element = target as HTMLElement;
+    componentKeys.set(element, key);
+    const record = activeObservers.get(key);
+    if (record) record.element = element;
   };
 
-  const disconnect = (): void => {
-    const cleanupFn = activeObservers.get(key);
-    if (cleanupFn) cleanupFn();
-    activeObservers.delete(key);
-  };
-
-  return {
-    observe,
-    disconnect,
-  };
+  return { observe, disconnect };
 };

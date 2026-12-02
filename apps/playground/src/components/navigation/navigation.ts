@@ -1,10 +1,10 @@
-import { createComponent } from "crs-arch";
+import { component } from "crs-arch";
 import { Button } from "../button/button";
 import "./navigation.css";
 import { navigate } from "../../routes";
 
 export function Navigation(): HTMLElement {
-  return createComponent({
+  return component({
     tag: "header",
     class: "navigation",
     children: [

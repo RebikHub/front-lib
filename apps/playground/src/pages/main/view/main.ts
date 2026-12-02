@@ -1,32 +1,25 @@
-import { ChildElement } from "crs-arch/types";
-import { store, getUsers, StateMain } from "../modules";
+import type { ComponentOptions } from "crs-arch/types";
+import type { StateMain } from "../modules";
 import { UsersList } from "./components/users-list";
-import { createComponent, observe } from "crs-arch";
+import { store, getUsers } from "../modules";
+import { component } from "crs-arch";
 
 export function Main(): HTMLElement {
-  const render = (
-    state: StateMain,
-  ): { content: string; children: ChildElement[] } => {
-    return {
-      content: state.loading
-        ? "Loading..."
-        : state.error != null
-          ? state.error
-          : "Users list",
-      children:
-        !state.loading && state.users != null ? [UsersList(state.users)] : [],
-    };
+  const render = (state: StateMain): ComponentOptions<"div"> => {
+    if (state.loading) return { content: "Loading..." };
+    if (state.error != null) return { content: state.error };
+    if (state.users != null) return { children: [UsersList(state.users)] };
+    return { content: "Users list" };
   };
 
-  return createComponent({
-    content: "Home page",
+  return component({
     children: [
-      observe({
+      "Home page",
+      component({ content: "list users" },{
         store,
-        props: { content: "list users" },
         render,
       }),
-      createComponent({
+      component({
         tag: "button",
         content: "Get users",
         events: {
