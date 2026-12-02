@@ -28,7 +28,7 @@ alwaysApply: true
 - Поле `dependencies` в библиотеке должно оставаться пустым. Допускаются только devDependencies: `tsdown`, `typescript`.
 - Не добавляй тестовые зависимости и тестовую конфигурацию внутрь `packages/crs-arch`. Тестовый стек живёт в корне.
 - В npm публикуется только `dist/` (поле `files`). Не меняй это без явной причины.
-- Точки входа: `.` и `./types`. При изменении экспортов обновляй `exports`, `main`, `module`, `types` в `package.json` и `entry` в `tsdown.config.mts`.
+- Точки входа: `.` и `./types` (оба ведут на ESM-сборку, `./types` — алиас для `import type`). При изменении экспортов обновляй `exports` и `types` в `package.json` и `entry` в `tsdown.config.mts`. `main`/`module` не используем: пакет ESM-only (`"type": "module"`).
 - Сборка через `tsdown`, не через `tsup` (он больше не поддерживается). Конфиг: `tsdown.config.mts`.
 - Не используй TypeScript 7.x для генерации `.d.ts`: текущая связка tsdown 0.23 с ним не работает. Остаёмся на `typescript` 5.9.x.
 - `tsconfig.json` библиотеки исключает `src/**/__tests__`. Не убирай это исключение.
@@ -51,7 +51,7 @@ alwaysApply: true
 - После изменения кода библиотеки запускай `pnpm test` и `pnpm typecheck`.
 
 ## Сборка и проверки
-- `pnpm build` — сборка библиотеки через tsdown (ESM, CJS, `.d.ts`, `.d.mts`, sourcemap).
+- `pnpm build` — сборка библиотеки через tsdown (только ESM: `dist/index.js` + `dist/index.d.ts`, без CJS и без sourcemap).
 - `pnpm typecheck` — проверка типов во всех пакетах.
 - Перед тем как считать задачу выполненной, прогони: `pnpm test`, `pnpm typecheck`, `pnpm build`.
 - Песочница: `pnpm --filter apps/playground build` собирает её через `tsc --noEmit && vite build`. Для неё нужна собранная `dist/` библиотеки, поэтому сначала запускай `pnpm build`.

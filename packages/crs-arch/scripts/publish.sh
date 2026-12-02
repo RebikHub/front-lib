@@ -247,22 +247,15 @@ fi
 step "Verifying build artifacts"
 ARTIFACTS=(
   "dist/index.js"
-  "dist/index.mjs"
   "dist/index.d.ts"
-  "dist/index.d.mts"
-  "dist/types.js"
-  "dist/types.mjs"
-  "dist/types.d.ts"
-  "dist/types.d.mts"
 )
 for artifact in "${ARTIFACTS[@]}"; do
   [ -e "$PKG_DIR/$artifact" ] || fail "missing artifact: $artifact"
   printf '  %-22s %8s bytes\n' "$artifact" "$(file_size "$PKG_DIR/$artifact")"
 done
 
-# The main entry points must not be empty. dist/types.js is intentionally empty
-# because ./types only re-exports types, so it is not checked for content.
-for artifact in "dist/index.js" "dist/index.mjs" "dist/index.d.ts" "dist/index.d.mts"; do
+# The entry points must not be empty.
+for artifact in "dist/index.js" "dist/index.d.ts"; do
   [ -s "$PKG_DIR/$artifact" ] || fail "empty artifact: $artifact"
 done
 
